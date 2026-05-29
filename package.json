@@ -1,0 +1,35 @@
+{
+  "name": "agentsync",
+  "version": "0.1.0",
+  "description": "Write once, sync everywhere for AI coding agent instructions.",
+  "type": "module",
+  "bin": {
+    "agentsync": "./bin/agentsync.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check bin/agentsync.js && node --check src/cli.js"
+  },
+  "keywords": [
+    "ai",
+    "agents",
+    "claude",
+    "codex",
+    "gemini",
+    "copilot",
+    "cursor",
+    "windsurf",
+    "opencode"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ]
+}
+
