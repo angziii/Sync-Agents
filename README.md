@@ -1,78 +1,114 @@
-# AgentSync
+# Sync Agents
 
-Write once, sync everywhere for AI coding agents.
+> One source of truth for every coding agent.
 
-AgentSync keeps one project instruction file, `agent.md`, and adapts it into the files used by common coding agents:
+[![Node.js](https://img.shields.io/badge/node-%3E%3D20-1f8a70)](https://nodejs.org/)
+[![Tests](https://img.shields.io/badge/tests-node%20--test-202528)](#development)
+[![License](https://img.shields.io/badge/license-MIT-202528)](LICENSE)
+[![Local First](https://img.shields.io/badge/local--first-no%20cloud%20required-1f8a70)](#safety-model)
 
-- `AGENTS.md`
-- `CLAUDE.md`
-- `GEMINI.md`
-- `.github/copilot-instructions.md`
-- `.cursor/rules/project.mdc`
-- `.windsurf/rules/project.md`
-- `.opencode/AGENTS.md`
+Sync Agents is a local-first instruction switchboard for developers who use more than one AI coding agent in the same repository.
 
-The product shape is inspired by CC Switch's "one place to import, manage, and write back tool config" workflow, but AgentSync is scoped to project instructions rather than providers, keys, MCP servers, or costs.
-
-## Install
+Instead of maintaining `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, Copilot instructions, Cursor rules, Windsurf rules, and OpenCode files by hand, keep one canonical `agent.md` and sync adapted instructions everywhere.
 
 ```bash
-npm install -g agentsync
-```
-
-During development from this repo:
-
-```bash
-node bin/agentsync.js init --yes
-```
-
-## Quick Start
-
-```bash
-agentsync init
+agentsync import
+agentsync app
 agentsync sync
 ```
 
-`init` asks which agents you use, creates `agent.md` and `agentsync.config.json`, then writes enabled target files.
+## Screenshots
+
+![Editable local app](docs/assets/app-editor.png)
+
+![Agent file inspection, profiles, and templates](docs/assets/app-workspace.png)
+
+![Static studio report](docs/assets/studio-report.png)
+
+## What It Does
+
+Sync Agents solves one narrow problem:
+
+```txt
+I already use multiple AI coding agents.
+Each one wants its own instruction file.
+I want to read, edit, switch, and sync those rules from one place.
+```
+
+It can scan existing project instructions, import them into a shared source file, open a local editor app, and write agent-specific output files back to your repo.
+
+Supported targets:
+
+| Agent / Tool | Output |
+| --- | --- |
+| Codex / OpenAI coding agents | `AGENTS.md` |
+| Claude Code | `CLAUDE.md` |
+| Gemini CLI | `GEMINI.md` |
+| GitHub Copilot | `.github/copilot-instructions.md` |
+| Cursor | `.cursor/rules/project.mdc` |
+| Windsurf | `.windsurf/rules/project.md` |
+| OpenCode | `.opencode/AGENTS.md` |
+
+## Quick Start
+
+Run inside a repository:
+
+```bash
+npx agentsync init
+```
+
+Then edit the shared source and sync:
+
+```bash
+agentsync app
+agentsync sync
+```
+
+`agentsync app` starts a local editor at `http://127.0.0.1:8787/`. It reads your current agent files, lets you edit the canonical `agent.md`, switches profiles, applies templates, and syncs generated target files.
 
 ## Import Existing Instructions
 
-If a project already has scattered files:
+Most teams already have scattered instruction files. Sync Agents is designed to take over existing projects:
 
 ```bash
 agentsync scan
 agentsync import
-agentsync sync
+agentsync app
 ```
 
-`import` reads existing agent files and creates a consolidated `agent.md`. If `agent.md` already exists, AgentSync writes `.agent/imported-context.md` for review unless you pass `--append` or `--force`.
+If `agent.md` already exists, imports are written to `.agent/imported-context.md` for review unless you explicitly choose `--append` or `--force`.
 
 ## Profiles
 
-Keep mode-specific instructions in the `# Profiles` section of `agent.md`:
+Profiles let you switch the active project context without duplicating files:
+
+```bash
+agentsync use frontend
+agentsync use backend
+agentsync use security
+agentsync use refactor
+agentsync use docs
+```
+
+Example in `agent.md`:
 
 ```md
 # Profiles
 
 ## frontend
 
-Emphasize component conventions, accessibility, and visual verification.
+Prioritize components, styling conventions, accessibility, and visual verification.
 
 ## security
 
-Treat auth, secrets, permissions, and data access as high-risk.
+Treat auth, secrets, dependencies, and data access boundaries as high-risk.
 ```
 
-Switch and sync:
-
-```bash
-agentsync use frontend
-agentsync use security
-```
+When you run `agentsync use frontend`, every enabled target is regenerated with the frontend profile applied.
 
 ## Templates
 
-Templates are instruction snippets, not app scaffolds:
+Templates are instruction packs, not project scaffolds:
 
 ```bash
 agentsync add nextjs-supabase
@@ -82,26 +118,13 @@ agentsync add python-fastapi
 agentsync add ai-saas
 ```
 
-## Studio
-
-Generate a tiny static dashboard for the current repo:
-
-```bash
-agentsync studio
-```
-
-This writes `.agent/studio.html`. It shows enabled targets, sync status, profiles, templates, and copyable commands without shipping React, Tauri, or a local server.
-
-## Safety Model
-
-AgentSync only overwrites files that it previously generated. If a target file exists without an AgentSync marker, `sync` skips it. Use `agentsync import` to consolidate manual files first, or pass `--force` when you intentionally want to replace a target.
-
-Writes are atomic: content is written to a temporary file in the same directory and then renamed into place.
+They append reviewed instruction blocks to `agent.md`, then you sync them to every agent.
 
 ## Commands
 
 ```bash
 agentsync init [--agents=claude,codex,cursor] [--yes]
+agentsync app [--port=8787] [--open]
 agentsync scan
 agentsync import [--append|--force]
 agentsync sync [--force|--dry-run]
@@ -110,3 +133,53 @@ agentsync add <template> [--no-sync]
 agentsync studio [--output=.agent/studio.html]
 agentsync list [agents|templates]
 ```
+
+`studio` writes a static report. `app` starts the editable local control panel.
+
+## Safety Model
+
+Sync Agents is intentionally conservative:
+
+- The editable app binds to `127.0.0.1` by default.
+- No hosted service is required.
+- Files are written with atomic renames.
+- Manual agent files are protected from overwrite.
+- `sync` only replaces files already marked as generated by Sync Agents unless you pass `--force`.
+- `import` is the intended way to consolidate legacy `CLAUDE.md`, `AGENTS.md`, Cursor rules, and similar files.
+
+Generated files include an envelope marker:
+
+```md
+<!-- agentsync:start targetId="claude" source="agent.md" profile="frontend" checksum="..." -->
+...
+<!-- agentsync:end -->
+```
+
+That marker is how Sync Agents knows a file is safe to update.
+
+## Project Shape
+
+```txt
+agent.md                  # canonical project context
+agentsync.config.json     # enabled targets and active profile
+AGENTS.md                 # generated for Codex / standard agents
+CLAUDE.md                 # generated for Claude Code
+GEMINI.md                 # generated for Gemini CLI
+.github/copilot-instructions.md
+.cursor/rules/project.mdc
+.windsurf/rules/project.md
+.opencode/AGENTS.md
+```
+
+## Development
+
+This project is a small Node.js CLI with no runtime dependencies.
+
+```bash
+npm test
+npm run check
+npm pack --dry-run
+```
+
+The editable UI is served by Node's built-in HTTP server. The static report and local app are plain HTML/CSS/JS so the package stays small and easy to audit.
+

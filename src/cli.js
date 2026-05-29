@@ -7,6 +7,7 @@ import { importProject } from "./importer.js";
 import { syncProject } from "./sync.js";
 import { addTemplate, listTemplates } from "./templates.js";
 import { writeStudio } from "./studio.js";
+import { startApp } from "./app.js";
 
 export async function run(argv) {
   const { command, args, flags } = parseArgv(argv);
@@ -27,6 +28,8 @@ export async function run(argv) {
       return addInstructionTemplate(cwd, args[0], flags);
     case "studio":
       return printStudio(await writeStudio(cwd, flags));
+    case "app":
+      return serveApp(cwd, flags);
     case "list":
       return printList(args[0]);
     case "help":
@@ -153,6 +156,16 @@ function printStudio(result) {
   console.log(`Wrote ${path.relative(process.cwd(), result.outputPath)}`);
 }
 
+async function serveApp(cwd, flags) {
+  const result = await startApp(cwd, {
+    host: flags.host || "127.0.0.1",
+    port: flags.port || 8787,
+    open: Boolean(flags.open),
+  });
+  console.log(`Sync Agents app running at ${result.url}`);
+  console.log("Press Ctrl+C to stop.");
+}
+
 function printList(kind) {
   if (!kind || kind === "agents") {
     console.log("Agents:");
@@ -183,6 +196,7 @@ Usage:
   agentsync use <profile> [--no-sync]
   agentsync add <template> [--no-sync]
   agentsync studio [--output=.agent/studio.html]
+  agentsync app [--port=8787] [--open]
   agentsync list [agents|templates]
 
 Core files:
