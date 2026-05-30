@@ -1,15 +1,17 @@
 # Sync Agents
 
-> One source of truth for every coding agent.
+> 所有 AI Coding Agent 的项目说明，只维护一份。
+
+**中文** | [English](README_EN.md)
 
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-1f8a70)](https://nodejs.org/)
-[![Tests](https://img.shields.io/badge/tests-node%20--test-202528)](#development)
+[![Tests](https://img.shields.io/badge/tests-node%20--test-202528)](#开发)
 [![License](https://img.shields.io/badge/license-MIT-202528)](LICENSE)
-[![Local First](https://img.shields.io/badge/local--first-no%20cloud%20required-1f8a70)](#safety-model)
+[![Local First](https://img.shields.io/badge/local--first-no%20cloud%20required-1f8a70)](#安全模型)
 
-Sync Agents is a local-first instruction switchboard for developers who use more than one AI coding agent in the same repository.
+Sync Agents 是一个本地优先的 Agent Instructions Switchboard，面向同时使用 Claude Code、Codex、Gemini CLI、GitHub Copilot、Cursor、Windsurf、OpenCode 等工具的开发者。
 
-Instead of maintaining `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, Copilot instructions, Cursor rules, Windsurf rules, and OpenCode files by hand, keep one canonical `agent.md` and sync adapted instructions everywhere.
+你不再需要手动维护多份散落的 `AGENTS.md`、`CLAUDE.md`、`GEMINI.md`、Copilot instructions、Cursor rules、Windsurf rules。只维护一份 `agent.md`，Sync Agents 会按不同 Agent 的习惯自动适配并同步出去。
 
 ```bash
 agentsync import
@@ -17,31 +19,29 @@ agentsync app
 agentsync sync
 ```
 
-## Screenshots
+## 截图
 
-![Editable local app](docs/assets/app-editor.png)
+![可编辑本地 App](docs/assets/app-editor.png)
 
-![Agent file inspection, profiles, and templates](docs/assets/app-workspace.png)
+![静态 Studio 报告](docs/assets/studio-report.png)
 
-![Static studio report](docs/assets/studio-report.png)
+## 它解决什么问题
 
-## What It Does
-
-Sync Agents solves one narrow problem:
+Sync Agents 只解决一个很具体的问题：
 
 ```txt
-I already use multiple AI coding agents.
-Each one wants its own instruction file.
-I want to read, edit, switch, and sync those rules from one place.
+我已经在用多个 AI coding agent。
+每个 agent 都要自己的说明文件。
+我想在一个地方读取、编辑、切换、同步这些规则。
 ```
 
-It can scan existing project instructions, import them into a shared source file, open a local editor app, and write agent-specific output files back to your repo.
+它可以扫描当前项目已有的 Agent 配置文件，把历史配置导入成统一的 `agent.md`，打开一个本地编辑 App，然后把适配后的内容写回各个 Agent 需要的目标文件。
 
-Supported targets:
+支持目标：
 
-| Agent / Tool | Output |
+| Agent / 工具 | 输出文件 |
 | --- | --- |
-| Codex / OpenAI coding agents | `AGENTS.md` |
+| Codex / 标准 AI coding agents | `AGENTS.md` |
 | Claude Code | `CLAUDE.md` |
 | Gemini CLI | `GEMINI.md` |
 | GitHub Copilot | `.github/copilot-instructions.md` |
@@ -49,26 +49,26 @@ Supported targets:
 | Windsurf | `.windsurf/rules/project.md` |
 | OpenCode | `.opencode/AGENTS.md` |
 
-## Quick Start
+## 快速开始
 
-Run inside a repository:
+在任意项目根目录运行：
 
 ```bash
 npx agentsync init
 ```
 
-Then edit the shared source and sync:
+然后打开本地 App 编辑统一说明并同步：
 
 ```bash
 agentsync app
 agentsync sync
 ```
 
-`agentsync app` starts a local editor at `http://127.0.0.1:8787/`. It reads your current agent files, lets you edit the canonical `agent.md`, switches profiles, applies templates, and syncs generated target files.
+`agentsync app` 会启动 `http://127.0.0.1:8787/`。它会读取当前项目里的 Agent 文件，让你编辑统一的 `agent.md`，切换 profile，添加模板，并同步生成目标文件。
 
-## Import Existing Instructions
+## 接管已有配置
 
-Most teams already have scattered instruction files. Sync Agents is designed to take over existing projects:
+很多项目已经有历史说明文件。Sync Agents 的第一优先级就是接管现有配置，而不是要求你从零开始：
 
 ```bash
 agentsync scan
@@ -76,11 +76,11 @@ agentsync import
 agentsync app
 ```
 
-If `agent.md` already exists, imports are written to `.agent/imported-context.md` for review unless you explicitly choose `--append` or `--force`.
+如果项目里已经有 `agent.md`，导入内容会默认写到 `.agent/imported-context.md` 供你 review。只有显式传 `--append` 或 `--force` 时，才会追加或替换主配置。
 
 ## Profiles
 
-Profiles let you switch the active project context without duplicating files:
+Profile 用来切换不同工作模式，不需要复制多份说明文件：
 
 ```bash
 agentsync use frontend
@@ -90,25 +90,25 @@ agentsync use refactor
 agentsync use docs
 ```
 
-Example in `agent.md`:
+在 `agent.md` 里这样写：
 
 ```md
 # Profiles
 
 ## frontend
 
-Prioritize components, styling conventions, accessibility, and visual verification.
+优先关注组件规范、样式系统、可访问性和视觉验证。
 
 ## security
 
-Treat auth, secrets, dependencies, and data access boundaries as high-risk.
+把认证、权限、密钥、依赖更新和数据访问边界都视为高风险区域。
 ```
 
-When you run `agentsync use frontend`, every enabled target is regenerated with the frontend profile applied.
+运行 `agentsync use frontend` 后，所有启用的目标文件都会带着 frontend profile 重新生成。
 
-## Templates
+## 模板
 
-Templates are instruction packs, not project scaffolds:
+模板是 Agent instructions 模板，不是项目脚手架：
 
 ```bash
 agentsync add nextjs-supabase
@@ -118,9 +118,9 @@ agentsync add python-fastapi
 agentsync add ai-saas
 ```
 
-They append reviewed instruction blocks to `agent.md`, then you sync them to every agent.
+模板会把一段经过整理的说明追加到 `agent.md`，然后你可以同步给所有 Agent。
 
-## Commands
+## 命令
 
 ```bash
 agentsync init [--agents=claude,codex,cursor] [--yes]
@@ -134,20 +134,20 @@ agentsync studio [--output=.agent/studio.html]
 agentsync list [agents|templates]
 ```
 
-`studio` writes a static report. `app` starts the editable local control panel.
+`app` 是可编辑的本地控制台。`studio` 是可提交到文档里的静态报告。
 
-## Safety Model
+## 安全模型
 
-Sync Agents is intentionally conservative:
+Sync Agents 默认非常保守：
 
-- The editable app binds to `127.0.0.1` by default.
-- No hosted service is required.
-- Files are written with atomic renames.
-- Manual agent files are protected from overwrite.
-- `sync` only replaces files already marked as generated by Sync Agents unless you pass `--force`.
-- `import` is the intended way to consolidate legacy `CLAUDE.md`, `AGENTS.md`, Cursor rules, and similar files.
+- 可编辑 App 默认只绑定 `127.0.0.1`。
+- 不依赖任何云服务。
+- 文件写入使用 atomic rename。
+- 手写的 Agent 文件默认不会被覆盖。
+- `sync` 只会替换带有 Sync Agents 生成标记的文件，除非你传 `--force`。
+- `import` 是整合历史 `CLAUDE.md`、`AGENTS.md`、Cursor rules 等文件的推荐入口。
 
-Generated files include an envelope marker:
+生成文件会带有 envelope 标记：
 
 ```md
 <!-- agentsync:start targetId="claude" source="agent.md" profile="frontend" checksum="..." -->
@@ -155,25 +155,25 @@ Generated files include an envelope marker:
 <!-- agentsync:end -->
 ```
 
-That marker is how Sync Agents knows a file is safe to update.
+Sync Agents 依靠这个标记判断文件是否可以安全更新。
 
-## Project Shape
+## 项目结构
 
 ```txt
-agent.md                  # canonical project context
-agentsync.config.json     # enabled targets and active profile
-AGENTS.md                 # generated for Codex / standard agents
-CLAUDE.md                 # generated for Claude Code
-GEMINI.md                 # generated for Gemini CLI
+agent.md                  # 唯一项目上下文源
+agentsync.config.json     # 启用的目标和当前 profile
+AGENTS.md                 # 生成给 Codex / 标准 Agent
+CLAUDE.md                 # 生成给 Claude Code
+GEMINI.md                 # 生成给 Gemini CLI
 .github/copilot-instructions.md
 .cursor/rules/project.mdc
 .windsurf/rules/project.md
 .opencode/AGENTS.md
 ```
 
-## Development
+## 开发
 
-This project is a small Node.js CLI with no runtime dependencies.
+这是一个无运行时依赖的小型 Node.js CLI：
 
 ```bash
 npm test
@@ -181,5 +181,5 @@ npm run check
 npm pack --dry-run
 ```
 
-The editable UI is served by Node's built-in HTTP server. The static report and local app are plain HTML/CSS/JS so the package stays small and easy to audit.
+可编辑 UI 由 Node 内置 HTTP server 提供。静态报告和本地 App 都是普通 HTML/CSS/JS，因此包体很小，也容易审计。
 
